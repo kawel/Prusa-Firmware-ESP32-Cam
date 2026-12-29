@@ -22,6 +22,17 @@ enum BackendAvailabilitStatus {
 };
 
 /**
+ * @brief BackendTransferResult enum
+ * result of the last upload of a photo or the last sending of the device information to the backend
+ */
+enum BackendTransferResult {
+  BackendTransferNone = 0,        ///< nothing sent to backend yet
+  BackendTransferOk = 1,          ///< last upload or info was OK
+  BackendTransferFailed = 2,      ///< last upload or info failed
+  BackendTransferNoToken = 3,     ///< token is not set, nothing sent
+};
+
+/**
  * @brief SendDataToBackendType enum
  * type of data to send to backend
  */

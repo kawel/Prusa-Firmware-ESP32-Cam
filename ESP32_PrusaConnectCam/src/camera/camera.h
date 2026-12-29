@@ -83,6 +83,9 @@ private:
   uint16_t StreamAverageSize;               ///< stream average size
   PhotoExifData_t PhotoExifData;            ///< photo exif data
   uint8_t CameraCaptureFailedCounter;       ///< camera capture failed counter
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+  bool CameraCaptureFailed;                 ///< the last capture of a photo failed
+#endif
   camera_pid_t CameraType;                  ///< camera type
   String CameraName;                        ///< camera name
 
@@ -110,6 +113,9 @@ public:
   void SetStreamStatus(bool);
   bool GetStreamStatus();
   bool GetCameraCaptureSuccess();
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+  bool GetCameraCaptureFailed();
+#endif
 
   void StreamSetFrameSize(uint16_t);
   void StreamSetFrameFps(float);

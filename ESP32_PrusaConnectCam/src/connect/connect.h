@@ -35,6 +35,7 @@ private:
   uint16_t RefreshInterval;                       ///< interval for sending photo to backend [s]
   String BackendReceivedStatus;                   ///< status of backend response
   BackendAvailabilitStatus BackendAvailability;   ///< status of backend availability
+  BackendTransferResult BackendTransfer;          ///< result of the last upload or info
   bool SendDeviceInformationToBackend;            ///< flag for sending device information to backend
   uint16_t SendingIntervalCounter;                ///< counter for sending interval, represents seconds
   bool SnapshotUploadEnable;                      ///< sending photo to backend enabled. Disabled from the server (Socket.IO), only in RAM, after the start enabled
@@ -87,6 +88,7 @@ public:
   String GetFingerprint();
   String GetPrusaConnectHostname();
   BackendAvailabilitStatus GetBackendAvailabilitStatus();
+  BackendTransferResult GetBackendTransferResult();
   String CovertBackendAvailabilitStatusToString(BackendAvailabilitStatus);
   bool GetTimeLapsPhotoSaveStatus();
   bool GetSnapshotUploadEnable();

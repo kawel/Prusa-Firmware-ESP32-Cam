@@ -12,6 +12,9 @@
    @bug: no know bug
 */
 #include "camera.h"
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+#include "../system/rgb_led.h"
+#endif
 
 /* SCCB_Write16() from the esp32-camera driver (private sccb.h). The driver of the MEGA_CCM sensor has no set_reg() */
 extern "C" int SCCB_Write16(uint8_t slv_addr, uint16_t reg, uint8_t data);
@@ -57,6 +60,9 @@ Camera::Camera(Configuration* i_conf, Logs* i_log, int8_t i_FlashPin) {
   ReinitRequest = false;
   CaptureRequest = false;
   CameraCaptureFailedCounter = 0;
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+  CameraCaptureFailed = false;
+#endif
 }
 
 /**
@@ -189,6 +195,9 @@ void Camera::InitCameraModule() {
   if (err != ESP_OK) {
     log->AddEvent(LogLevel_Warning, F("Camera init failed. Error: "), String(err, HEX));
     log->AddEvent(LogLevel_Warning, F("Reset ESP32-cam!"));
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+    rgb_led.setError();
+#endif
     log->LoggerFlush(LOGS_RESTART_FLUSH_TIMEOUT);
     ESP.restart();
   } 
@@ -608,6 +617,9 @@ void Camera::CapturePhoto() {
       if (!FrameBuffer) {
         CameraCaptureFailedCounter++;
         log->AddEvent(LogLevel_Error, F("Camera capture failed! photo. Attempt: "), String(CameraCaptureFailedCounter));
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+        CameraCaptureFailed = true;
+#endif
         /* without return: below is disabled flash, released semaphore and checked counter for reinit camera module */
         break;
       }
@@ -620,6 +632,9 @@ void Camera::CapturePhoto() {
       if (ControlFlag != 0x00) {
         log->AddEvent(LogLevel_Error, "Camera capture failed! flag: " + String(ControlFlag, HEX));
         FrameBuffer->len = 0;
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+        CameraCaptureFailed = true;
+#endif
 
       } else {
         log->AddEvent(LogLevel_Info, F("Photo OK! "), String(ControlFlag, HEX));
@@ -630,6 +645,9 @@ void Camera::CapturePhoto() {
         get_exif_header(FrameBuffer, &PhotoExifData.header, &PhotoExifData.len);
         PhotoExifData.offset = get_jpeg_data_offset(FrameBuffer);
         CameraCaptureSuccess = true;
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+        CameraCaptureFailed = false;
+#endif
         
         if (PhotoExifData.header != NULL) {
           log->AddEvent(LogLevel_Info, F("Exif header OK! Len: "), String(PhotoExifData.len));
@@ -865,6 +883,12 @@ void Camera::SetStreamStatus(bool i_status) {
 bool Camera::GetStreamStatus() {
   return StreamOnOff;
 }
+
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+bool Camera::GetCameraCaptureFailed() {
+  return CameraCaptureFailed;
+}
+#endif
 
 bool Camera::GetCameraCaptureSuccess() {
   return CameraCaptureSuccess;

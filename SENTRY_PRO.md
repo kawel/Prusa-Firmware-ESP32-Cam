@@ -115,12 +115,37 @@ After a merged-image flash the camera starts its own Wi-Fi network.
 
 The latest photo is at `http://<camera-ip>/saved-photo.jpg`.
 
-The green LED is the status light:
+The RGB LED shows the status. All three colors are active-low and are only switched on or off, or blinked.
+
+The green LED is the Wi-Fi status light (the system status LED):
 
 - blink every 400 ms — setup Wi-Fi is on
 - blink every 800 ms — connecting to your Wi-Fi
 - blink every 4 s — connected
 - blink every 100 ms — a problem
+
+The blue LED is the Prusa Connect status:
+
+- on — the last photo upload or device info to Prusa Connect was OK
+- off — no token yet, nothing sent yet, or the last upload failed
+
+The red LED is the error light. It is on when at least one of these is true:
+
+- your Wi-Fi is configured, but the camera has not been connected for 60 s
+- the last photo capture failed (off again after the next good photo)
+- the last photo upload or device info to Prusa Connect failed (for example a wrong token or no internet)
+
+A missing token is not an error: the blue LED stays off and the red LED stays off. While the camera init fails and the camera restarts, the red LED is on for a moment.
+
+| Green | Blue | Red | Meaning |
+|-------|------|-----|---------|
+| blink 400 ms | off | off | setup Wi-Fi (service AP), Wi-Fi not configured yet |
+| blink 800 ms | off | off | connecting to your Wi-Fi |
+| blink 4 s | off | off | Wi-Fi connected, no token or waiting for the first upload |
+| blink 4 s | on | off | Wi-Fi connected, Prusa Connect OK |
+| blink 4 s | off | on | Wi-Fi connected, last upload to Prusa Connect failed |
+| blink 4 s | on or off | on | Wi-Fi connected, last photo capture failed |
+| blink 100 ms | off | on after 60 s | Wi-Fi configured, but not connected |
 
 The setup Wi-Fi turns off about 5 minutes after boot if nothing is connected to it. Power-cycle the camera to bring it back.
 
@@ -187,7 +212,7 @@ Hardware: ESP32-D0WD, 4 MB flash, 4 MB PSRAM, OV2640. Camera pins match AI-Think
 | Camera VSYNC / HREF / PCLK | 25 / 23 / 22 | |
 | Camera PWDN | — | Not connected (`-1`). GPIO 32 is the blue LED. |
 | Camera RESET | — | Not connected (`-1`) |
-| Status LED (green) | 33 | Active-low. This is the only LED used for status in this version. |
+| Status LED (green) | 33 | Active-low. Wi-Fi status, see the LED table above. |
 | RGB red | 15 | Active-low. Shared with the SD card CMD line. |
 | RGB green | 33 | Active-low |
 | RGB blue | 32 | Active-low |
@@ -199,7 +224,7 @@ Hardware: ESP32-D0WD, 4 MB flash, 4 MB PSRAM, OV2640. Camera pins match AI-Think
 ## Known limitations
 
 - **SD card is disabled.** GPIO 15 is the red LED, so this firmware does not use the card. Logs cannot be saved to SD.
-- **Only the green LED blinks as status.** Red and blue are planned for a later version.
+- **RGB status LED.** Green shows the Wi-Fi state, blue shows Prusa Connect OK, red shows an error. See the LED table above.
 - **No camera flash LED** on this board.
 - **Cloud firmware update must not be used.** See the warning above.
 - **A merged-image flash erases settings.** Back up first if you may want the factory firmware again.

@@ -10,6 +10,9 @@
 */
 
 #include "system.h"
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+#include "rgb_led.h"
+#endif
 #include "../socketio/socketio_comm.h"
 
 /**
@@ -670,6 +673,10 @@ void System_TaskCaptureAndSendPhoto(void *pvParameters) {
     esp_task_wdt_reset();
 
     /* next start task */
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+    rgb_led.update();
+#endif
+
     vTaskDelayUntil(&xLastWakeTime, TASK_PHOTO_SEND / portTICK_PERIOD_MS);
   }
 }

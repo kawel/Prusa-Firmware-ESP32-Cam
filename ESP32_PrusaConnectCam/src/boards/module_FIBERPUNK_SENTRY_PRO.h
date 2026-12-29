@@ -94,6 +94,8 @@
 #define RGB_LED_GREEN_GPIO_NUM      33      ///< GPIO pin for green LED, active low. Used as the status LED
 #define RGB_LED_BLUE_GPIO_NUM       32      ///< GPIO pin for blue LED, active low
 #define RGB_LED_ON_LEVEL            LOW     ///< GPIO pin level for RGB LED ON
+#define ENABLE_RGB_STATUS_LED       true    ///< enable RGB status LED: green = Wi-Fi (status LED), blue = Prusa Connect OK, red = error
+#define RGB_LED_WIFI_ERROR_TIMEOUT  60000   ///< STA configured and not connected for this time = error, red LED on [ms]
 
 #endif  // FIBERPUNK_SENTRY_PRO
 /* EOF */

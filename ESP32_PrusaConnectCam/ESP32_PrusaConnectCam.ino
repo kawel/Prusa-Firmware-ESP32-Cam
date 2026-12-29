@@ -45,6 +45,7 @@
 #include "src/system/var.h"
 #include "mcu_cfg.h"
 #include "src/system/system.h"
+#include "src/system/rgb_led.h"
 #include "src/microsd/micro_sd.h"
 #include "src/logging/log.h"
 #include "src/connect/connect.h"
@@ -80,6 +81,9 @@ void setup() {
 
   /* init system led */
   system_led.init();
+#if defined(ENABLE_RGB_STATUS_LED) && (true == ENABLE_RGB_STATUS_LED)
+  rgb_led.init();
+#endif
 
   /* init micro SD card and logs */
   SystemLog.SetLogLevel((LogLevel_enum)EEPROM.read(EEPROM_ADDR_LOG_LEVEL));

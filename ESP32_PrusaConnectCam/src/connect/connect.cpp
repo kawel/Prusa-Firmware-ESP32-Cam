@@ -31,6 +31,7 @@ PrusaConnect::PrusaConnect(Configuration *i_conf, Logs *i_log, Camera *i_camera,
   camera = i_camera;
   wifi = i_wifi;
   BackendAvailability = WaitForFirstConnection;
+  BackendTransfer = BackendTransferNone;
   SendDeviceInformationToBackend = true;
   SnapshotUploadEnable = true;
   SnapshotUploadRequest = false;
@@ -122,6 +123,7 @@ bool PrusaConnect::SendDataToBackend(String *i_data, int i_data_length, String i
 
       BackendReceivedStatus = "Connetion failed to domain! Error: " + String(last_error) + " - " + String(err_buf) + " : " + String(error);
       log->AddEvent(LogLevel_Info, BackendReceivedStatus + " ,BA:" + CovertBackendAvailabilitStatusToString(BackendAvailability));
+      BackendTransfer = BackendTransferFailed;
       return false;
 
     } else {
@@ -176,6 +178,7 @@ bool PrusaConnect::SendDataToBackend(String *i_data, int i_data_length, String i
             BackendReceivedStatus = F("PHOTO SENDING TIMEOUT!");
             log->AddEvent(LogLevel_Error, "ERROR SEND DATA TO SERVER! TIMEOUT! Sent: " + String(sendet_data) + "/" + String(i_data_length) + " bytes");
             client.stop();
+            BackendTransfer = BackendTransferFailed;
             return false;
           }
 
@@ -211,6 +214,7 @@ bool PrusaConnect::SendDataToBackend(String *i_data, int i_data_length, String i
         BackendReceivedStatus = F("INCOMPLETE DATA SEND TO SERVER!");
         log->AddEvent(LogLevel_Error, F("ERROR SEND DATA TO SERVER! INCORRECT DATA LENGTH!"));
         client.stop();
+        BackendTransfer = BackendTransferFailed;
         return false;
       }
       /* sending is limited by PHOTO_SEND_TIMEOUT, reading of the response by HOST_RESPONSE_TIMEOUT */
@@ -255,6 +259,7 @@ bool PrusaConnect::SendDataToBackend(String *i_data, int i_data_length, String i
 
       BackendAvailability = BackendAvailable;
       client.stop();
+      BackendTransfer = (true == ret) ? BackendTransferOk : BackendTransferFailed;
     }
   } else {
     /* err message */
@@ -264,8 +269,10 @@ bool PrusaConnect::SendDataToBackend(String *i_data, int i_data_length, String i
 
     if (Fingerprint.length() == 0) {
       BackendReceivedStatus = F("Missing fingerprint");
+      BackendTransfer = BackendTransferFailed;
     } else if (Token.length() == 0) {
       BackendReceivedStatus = F("Missing token");
+      BackendTransfer = BackendTransferNoToken;
     }
   }
 
@@ -678,6 +685,10 @@ String PrusaConnect::GetPrusaConnectHostname() {
  * @param none
  * @return BackendAvailabilitStatus - backend status
  */
+BackendTransferResult PrusaConnect::GetBackendTransferResult() {
+  return BackendTransfer;
+}
+
 BackendAvailabilitStatus PrusaConnect::GetBackendAvailabilitStatus() {
   return BackendAvailability;
 }
