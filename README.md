@@ -1,5 +1,7 @@
 # PrusaConnect ESP32-CAM
 
+**FiberPunk Sentry Pro:** this fork’s [`sentry-pro`](https://github.com/kawel/Prusa-Firmware-ESP32-Cam/tree/sentry-pro) branch ports firmware v1.1.4 to that camera. Flashing, first setup, and updates are in [SENTRY_PRO.md](SENTRY_PRO.md). This port is not affiliated with Prusa Research or FiberPunk.
+
 This repository includes source code and firmware releases for the **ESP32-cam** module programmed in the **Arduino IDE**. Currently, several versions of boards built on **ESP32/ESP32S3** processors with a camera chip are supported. You can find a list of supported boards below. Additionally, for each supported board, there is a guide on how to upload the firmware, how to compile code for it, some basic information and a list of known issues for this particular board.
 
 This project uses other libraries. It is necessary to install them in the Arduino IDE:
