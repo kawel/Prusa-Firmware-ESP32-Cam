@@ -155,6 +155,8 @@ The setup Wi-Fi turns off about 5 minutes after boot if nothing is connected to 
 
 Do **not** use **Update from Cloud**.
 
+Existing users of **v1.1.4-sentry.1** can update by uploading `FIBERPUNK_SENTRY_PRO.app.bin` via the web UI **Update from File**. Settings are kept.
+
 The camera web page can install a file:
 
 1. Download `FIBERPUNK_SENTRY_PRO.app.bin` from a Sentry release of this fork.
@@ -163,6 +165,8 @@ The camera web page can install a file:
 4. Reboot the camera when the page asks.
 
 Settings stay in place when you update from the file. You can also flash `FIBERPUNK_SENTRY_PRO.app.bin` at `0x10000` with esptool, as shown above.
+
+If an upload stops partway (for example because of flaky Wi-Fi), the camera keeps running the old firmware. Reboot it and upload again.
 
 > **Warning:** **Update from Cloud** talks to official Prusa GitHub releases (`prusa3d/Prusa-Firmware-ESP32-Cam`). Those builds are for other boards (including AI-Thinker). Using cloud update can replace this Sentry port with firmware that does not match the Sentry hardware. Always update with `FIBERPUNK_SENTRY_PRO.app.bin` from this fork.
 
